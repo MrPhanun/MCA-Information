@@ -1,1 +1,3 @@
 node_modules/
+# TLS private key for the https address: keep it out of git
+backend/certs/*.key

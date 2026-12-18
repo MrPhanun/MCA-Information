@@ -1,0 +1,14 @@
+# Self-signed certificate for the MCA site's https address (needed for the phone camera / Scan button).
+# Re-create with:  openssl req -x509 -newkey rsa:2048 -nodes -days 825 -config backend/certs/openssl.cnf -keyout backend/certs/mca.key -out backend/certs/mca.crt
+[req]
+prompt = no
+distinguished_name = dn
+x509_extensions = ext
+[dn]
+CN = Information - MCA
+O = MCA Cambodia
+[ext]
+basicConstraints = critical, CA:FALSE
+keyUsage = critical, digitalSignature, keyEncipherment
+extendedKeyUsage = serverAuth
+subjectAltName = DNS:localhost, DNS:IT06-PC, IP:127.0.0.1, IP:192.168.1.22, IP:192.168.20.103

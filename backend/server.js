@@ -1,4 +1,5 @@
 const http = require("http");
+const https = require("https");
 const fs = require("fs");
 const path = require("path");
 
@@ -7,6 +8,9 @@ const APP_ENV = process.env.APP_ENV || "dev";
 const HOST = process.env.HOST || "localhost";
 const PORT = Number(process.env.PORT) || 6002;
 const SITE_URL = process.env.SITE_URL || `http://${HOST}:${PORT}`;
+// Optional https address (phones only allow the camera on https). Off unless HTTPS_PORT and the certificate are set.
+const HTTPS_PORT = Number(process.env.HTTPS_PORT) || 0;
+const SECURE_URL = HTTPS_PORT ? process.env.SECURE_URL || `https://${HOST}:${HTTPS_PORT}` : "";
 const PUBLIC_DIR = path.join(__dirname, "..", "frontend");
 const auth = require("./auth");
 const perms = require("./permissions");
@@ -405,7 +409,7 @@ const server = http.createServer((req, res) => {
     return perms.handlePermissions(req, res, sendJson, readBody);
   if (req.method === "GET" && p === "/api/inventory") return handleInventory(req, res);
   if (req.method === "POST" && p === "/api/inventory/count") return handleCount(req, res);
-  if (req.method === "GET" && p === "/api/config") return sendJson(res, 200, { ok: true, env: APP_ENV, siteUrl: SITE_URL });
+  if (req.method === "GET" && p === "/api/config") return sendJson(res, 200, { ok: true, env: APP_ENV, siteUrl: SITE_URL, secureUrl: SECURE_URL });
   if (req.method === "GET" && p === "/api/qr") return handleQr(req, res);
   if (["GET", "POST"].includes(req.method) && p === "/api/users") return handleUsers(req, res);
   if (["PUT", "DELETE"].includes(req.method) && p.startsWith("/api/users/")) return handleUsers(req, res);
@@ -426,3 +430,19 @@ server.on("error", (err) => {
 server.listen(PORT, HOST, () => {
   console.log(`[${APP_ENV}] MCA site running at ${SITE_URL}  (listening on ${HOST}:${PORT})`);
 });
+
+// Same site on https, for the Scan button's live camera on phones.
+if (HTTPS_PORT) {
+  const fromRoot = (p) => path.resolve(__dirname, "..", p);
+  let tls = null;
+  try {
+    tls = { key: fs.readFileSync(fromRoot(process.env.TLS_KEY)), cert: fs.readFileSync(fromRoot(process.env.TLS_CERT)) };
+  } catch (err) {
+    console.error(`[${APP_ENV}] https is off: can't read TLS_KEY / TLS_CERT (${err.message}).`);
+  }
+  if (tls) {
+    const secure = https.createServer(tls, server.listeners("request")[0]);
+    secure.on("error", (err) => console.error(`[${APP_ENV}] https on port ${HTTPS_PORT} failed: ${err.message}`));
+    secure.listen(HTTPS_PORT, HOST, () => console.log(`[${APP_ENV}] https at ${SECURE_URL}  (listening on ${HOST}:${HTTPS_PORT})`));
+  }
+}
