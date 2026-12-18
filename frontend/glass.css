@@ -1,0 +1,276 @@
+/* =====================================================================
+   iOS-style glass ("Liquid Glass") layer.
+   Loaded last: it restyles surfaces on top of styles.css and menu.css.
+   Glass = translucent fill + strong background blur and saturation
+         + a thin bright edge + soft depth shadow + rounded shapes.
+   ===================================================================== */
+
+:root {
+  --g-blur: blur(30px) saturate(185%);
+  --g-fill: rgba(28, 44, 74, 0.42);
+  --g-fill-strong: rgba(22, 36, 62, 0.72);
+  --g-stroke: rgba(255, 255, 255, 0.14);
+  --g-hi: rgba(255, 255, 255, 0.22);       /* specular top edge */
+  --g-lo: rgba(255, 255, 255, 0.04);       /* faint bottom edge */
+  --g-shadow: 0 10px 40px -12px rgba(0, 0, 0, 0.55), 0 2px 6px -2px rgba(0, 0, 0, 0.3);
+  --g-control: rgba(255, 255, 255, 0.08);   /* buttons, inputs */
+  --g-control-hover: rgba(255, 255, 255, 0.14);
+  --mesh:
+    radial-gradient(60% 50% at 12% 8%, #1f4380 0, transparent 70%),
+    radial-gradient(45% 40% at 88% 18%, #1a3463 0, transparent 70%),
+    radial-gradient(55% 50% at 70% 95%, #22488a 0, transparent 70%),
+    #0a1628;
+  --blob-1: #2c5cb8;
+  --blob-2: #1f4892;
+  --blob-opacity: 0.5;
+}
+html[data-theme="light"] {
+  --g-fill: rgba(255, 255, 255, 0.52);
+  --g-fill-strong: rgba(255, 255, 255, 0.78);
+  --g-stroke: rgba(255, 255, 255, 0.75);
+  --g-hi: rgba(255, 255, 255, 0.95);
+  --g-lo: rgba(15, 35, 65, 0.05);
+  --g-shadow: 0 10px 40px -14px rgba(15, 35, 65, 0.28), 0 2px 6px -2px rgba(15, 35, 65, 0.08);
+  --g-control: rgba(255, 255, 255, 0.6);
+  --g-control-hover: rgba(255, 255, 255, 0.85);
+  --mesh:
+    radial-gradient(60% 50% at 12% 8%, #c6d7f4 0, transparent 70%),
+    radial-gradient(45% 40% at 88% 18%, #dcdff6 0, transparent 70%),
+    radial-gradient(55% 50% at 70% 95%, #bed0ee 0, transparent 70%),
+    #eaf0f8;
+  --blob-1: #8eaee6;
+  --blob-2: #a7c0ec;
+  --blob-opacity: 0.6;
+  /* Glass panels used by Inventory / User */
+  --glass: rgba(255, 255, 255, 0.55);
+  --glass-field: rgba(255, 255, 255, 0.7);
+  --glass-head: rgba(255, 255, 255, 0.35);
+}
+
+/* One recipe for every glass surface */
+.sidebar, .topbar, .inv-search, .inv-table-wrap, .tile.t-navy, .modal .card, .toast {
+  backdrop-filter: var(--g-blur);
+  -webkit-backdrop-filter: var(--g-blur);
+}
+
+/* ---------- Background: soft colour mesh for the glass to blur ---------- */
+body { background: var(--mesh); background-attachment: fixed; }
+.grain { opacity: 0.035; }
+.blob { filter: blur(110px); }
+.blob-a { width: 640px; height: 640px; }
+.blob-b { width: 560px; height: 560px; }
+
+/* ---------- Sidebar: floating glass panel (keeps its opposite colour) ---------- */
+.app { grid-template-columns: 296px 1fr; }
+.sidebar {
+  top: 12px;
+  height: calc(100vh - 24px);
+  margin: 12px 0 12px 12px;
+  border-radius: 28px;
+  border: 1px solid var(--g-stroke) !important;
+  box-shadow: inset 0 1px 0 var(--g-hi), inset 0 -1px 0 var(--g-lo), var(--g-shadow) !important;
+}
+html[data-theme="light"] .sidebar { --sidebar-bg: linear-gradient(180deg, rgba(16, 38, 76, 0.96), rgba(10, 24, 50, 0.97)); --g-stroke: rgba(255, 255, 255, 0.12); --g-hi: rgba(255, 255, 255, 0.18); }
+html:not([data-theme="light"]) .sidebar { --sidebar-bg: rgba(255, 255, 255, 0.72); --g-stroke: rgba(255, 255, 255, 0.8); --g-hi: rgba(255, 255, 255, 1); }
+
+.tree-leaf, .tree-toggle { border-radius: 12px; }
+.tree-leaf.active {
+  background: var(--soft-2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+.tree-leaf:hover { translate: none; }
+
+/* iOS switch: 44 × 26 with a white knob */
+.switch { width: 44px; height: 26px; border: none; background: var(--soft-2); }
+.knob {
+  top: 2px; left: 2px; width: 22px; height: 22px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25), 0 0 0 .5px rgba(0, 0, 0, 0.04);
+}
+.theme-switch[aria-checked="true"] .knob { transform: translateX(18px); background: #fff; }
+
+/* Sidebar account area */
+.sidebar-account { border-top-color: var(--line); }
+.sidebar-account .user { border-radius: 18px; background: var(--soft); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+
+/* ---------- Top bar: floating glass bar that stays on top ---------- */
+.topbar {
+  position: sticky; top: 12px; z-index: 10;
+  margin: 12px 12px 0 18px;
+  padding: 14px 24px;
+  min-height: 56px;
+  border-radius: 22px;
+  background: var(--g-fill);
+  border: 1px solid var(--g-stroke);
+  box-shadow: inset 0 1px 0 var(--g-hi), var(--g-shadow);
+}
+.menu-main { padding-top: 32px; padding-left: clamp(24px, 4vw, 56px); padding-right: clamp(24px, 4vw, 56px); }
+
+/* ---------- Glass panels: search conditions and tables ---------- */
+.inv-search, .inv-table-wrap {
+  background: var(--g-fill);
+  border: 1px solid var(--g-stroke);
+  border-radius: 26px;
+  box-shadow: inset 0 1px 0 var(--g-hi), inset 0 -1px 0 var(--g-lo), var(--g-shadow);
+}
+.inv-table th { background: var(--glass-head); }
+.inv-table tbody tr:hover { background: var(--g-control); }
+
+/* ---------- Controls: inputs and pill buttons ---------- */
+.inv-field input, .inv-field select {
+  border-radius: 14px;
+  background-color: var(--g-control);
+  border: 1px solid var(--g-stroke);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+.field input, .field select {
+  border-radius: 14px;
+  background-color: var(--g-control);
+  border: 1px solid var(--g-stroke);
+}
+html[data-theme="light"] .inv-field input, html[data-theme="light"] .inv-field select,
+html[data-theme="light"] .field input, html[data-theme="light"] .field select {
+  border-color: rgba(15, 35, 65, 0.1);
+}
+
+.inv-btn {
+  border-radius: 999px;
+  background: var(--g-control);
+  border: 1px solid var(--g-stroke);
+  box-shadow: inset 0 1px 0 var(--g-hi), 0 1px 3px rgba(0, 0, 0, 0.08);
+  transition: background .2s, transform .2s cubic-bezier(.34, 1.56, .64, 1), box-shadow .2s;
+}
+.inv-btn:hover { background: var(--g-control-hover); }
+.inv-btn:active { transform: scale(.96); }
+.inv-btn.primary, .inv-btn.danger {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 18px -6px var(--accent);
+}
+.inv-btn.danger { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 18px -6px var(--danger); }
+
+/* Log in buttons: soft pill, no hard offset shadow */
+.btn-login, .btn-primary {
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 22px -8px var(--accent) !important;
+  transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), filter .2s, box-shadow .2s;
+}
+.btn-login:hover, .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.btn-login:active, .btn-primary:active { transform: scale(.97); }
+.btn-logout { background: var(--g-control); border-color: var(--g-stroke); }
+
+.icon-btn { border-radius: 12px; }
+.icon-btn:hover { background: var(--g-control-hover); border-color: var(--g-stroke); box-shadow: inset 0 1px 0 var(--g-hi); }
+
+/* ---------- Home tiles: glass cards ---------- */
+.tile {
+  border-radius: 28px;
+  border: 1px solid var(--g-stroke);
+  box-shadow: inset 0 1px 0 var(--g-hi), var(--g-shadow);
+  transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), box-shadow .3s, background .3s;
+}
+.tile:hover { transform: translateY(-4px) scale(1.015); box-shadow: inset 0 1px 0 var(--g-hi), 0 22px 50px -18px rgba(0, 0, 0, 0.45); }
+.tile:active { transform: scale(.98); box-shadow: inset 0 1px 0 var(--g-hi), var(--g-shadow); }
+.t-navy, .t-navy:hover, .t-navy:active { background: var(--g-fill); border-color: var(--g-stroke); }
+.t-navy:hover { background: var(--g-fill-strong); }
+.t-accent {
+  background: linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 70%, transparent));
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* ---------- Pop-ups: frosted sheets ---------- */
+.modal-backdrop {
+  background: rgba(8, 16, 30, 0.35);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+html[data-theme="light"] .modal-backdrop { background: rgba(200, 214, 236, 0.35); }
+.modal .card {
+  --g-blur: blur(40px) saturate(190%);
+  background: var(--g-fill-strong);
+  border: 1px solid var(--g-stroke);
+  border-radius: 32px;
+  box-shadow: inset 0 1px 0 var(--g-hi), 0 30px 80px -20px rgba(0, 0, 0, 0.45);
+}
+.modal-close { background: var(--g-control); border-color: var(--g-stroke); }
+
+/* ---------- Toast: iOS banner ---------- */
+.toast {
+  background: rgba(18, 30, 52, 0.72);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 12px 32px -10px rgba(0, 0, 0, 0.45);
+  padding: 13px 22px;
+}
+
+/* ---------- Small screens: sidebar slides in as a glass sheet ---------- */
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; }
+  .topbar { margin: 10px 10px 0; }
+  .sidebar { background: var(--sidebar-bg); transform: translateX(calc(-100% - 40px)); }
+  .sidebar.open { transform: none; }
+}
+
+/* Older browsers without blur: fall back to solid-enough fills */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .topbar, .inv-search, .inv-table-wrap, .modal .card { background: var(--g-fill-strong); }
+}
+
+/* ---------- Sidebar: true navy + clear, readable text ---------- */
+/* Navy sidebar (light mode): brighter text on deep navy */
+html[data-theme="light"] .sidebar {
+  --ink: #ffffff;
+  --muted: #c3d0e4;
+  --line: rgba(255, 255, 255, 0.14);
+  --soft: rgba(255, 255, 255, 0.08);
+  --soft-2: rgba(255, 255, 255, 0.16);
+}
+/* White sidebar (dark mode): deep navy text on white */
+html:not([data-theme="light"]) .sidebar {
+  --ink: #0a1a33;
+  --muted: #3e4f6b;
+  --line: rgba(10, 26, 51, 0.14);
+}
+.sidebar .tree-leaf { font-weight: 500; }
+.sidebar .tree-leaf.active { font-weight: 700; }
+.sidebar .tree-label, .sidebar .tree-toggle { font-weight: 600; }
+
+/* Footer text now sits above the Log in button */
+.sidebar-foot {
+  margin-top: auto;
+  padding: 14px 12px 12px;
+  border-top: 1px solid var(--line);
+  opacity: .85;
+  font-weight: 600;
+}
+.sidebar-account { margin-top: 0; padding-top: 0; border-top: none; }
+
+/* ---------- Navy with a light gradient ---------- */
+/* Brighter royal navy at the top fading to deep navy, with a soft light sheen. */
+html[data-theme="light"] .sidebar {
+  --sidebar-bg:
+    radial-gradient(120% 60% at 0% 0%, rgba(120, 165, 235, 0.35) 0, transparent 60%),
+    linear-gradient(165deg, rgba(44, 86, 160, 0.96) 0%, rgba(28, 60, 118, 0.96) 45%, rgba(16, 38, 80, 0.97) 100%);
+}
+/* Navy buttons (Search, Add user, Save, Log in) use the same gradient */
+html[data-theme="light"] .inv-btn.primary,
+html[data-theme="light"] .btn-primary {
+  background: linear-gradient(160deg, #3463b4 0%, #234a8c 55%, #18366c 100%);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+html[data-theme="light"] .t-accent {
+  background: linear-gradient(150deg, #3463b4 0%, #234a8c 55%, #18366c 100%);
+}
+
+/* Disabled buttons look disabled */
+.inv-btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; filter: none; transform: none; }
+
+/* ---------- Brand: round "i MCA" logo + "Information - MCA" ---------- */
+.sidebar .logo { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; align-items: center; padding: 0 6px; white-space: nowrap; }
+.sidebar .logo-img {
+  height: 44px; width: 44px; margin-right: 10px; flex: none;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 6px 16px -4px rgba(0, 40, 120, 0.55);
+}
+.sidebar .logo-char { animation-delay: calc(var(--i) * 45ms + var(--intro-end)); }
+.logo-char { transition-delay: calc(var(--i) * 25ms); }
+.intro-mark .logo-img { height: 1.5em; width: 1.5em; border-radius: 50%; }

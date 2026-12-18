@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Information - MCA</title>
+  <script>
+    // Apply the saved light/dark theme before the page paints.
+    if (localStorage.getItem("mcaTheme") !== "dark") document.documentElement.dataset.theme = "light";  // light is the default
+    // Play the full intro once per browser session; afterwards open fast.
+    if (sessionStorage.getItem("mcaIntroSeen")) document.documentElement.classList.add("intro-seen");
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/menu.css" />
+  <link rel="stylesheet" href="/glass.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="blob blob-a" aria-hidden="true"></div>
+  <div class="blob blob-b" aria-hidden="true"></div>
+
+  <!-- Intro preloader: counter + masked MARUNIX + layered wipe -->
+  <div class="reveal" id="intro" aria-hidden="true">
+    <div class="layer layer-a"></div>
+    <div class="layer layer-b"></div>
+    <div class="layer layer-c">
+      <div class="intro-top">
+        <span class="mask"><span class="intro-mark"><img class="logo-img" src="/logo.png" alt="" width="512" height="512" />Information - MCA</span></span>
+        <span class="mask"><span style="--i:2">Loading</span></span>
+      </div>
+
+      <div class="intro-word"><span class="mask"><span style="--i:0">M</span></span><span class="mask"><span style="--i:1">a</span></span><span class="mask"><span style="--i:2">r</span></span><span class="mask"><span style="--i:3">u</span></span><span class="mask"><span style="--i:4">n</span></span><span class="mask"><span style="--i:5">i</span></span><span class="mask"><span style="--i:6">x</span></span></div>
+
+      <div class="intro-bottom">
+        <div class="intro-place">
+          <span class="mask"><span class="en" style="--i:0">Cambodia</span></span>
+          <span class="mask"><span class="km" style="--i:1">ព្រះរាជាណាចក្រកម្ពុជា</span></span>
+        </div>
+        <span class="mask"><span class="intro-count" style="--i:3"><span id="introCount">0</span><span class="pct">%</span></span></span>
+      </div>
+
+      <div class="intro-bar"><span id="introBar"></span></div>
+      <span class="intro-skip-hint">click to skip</span>
+    </div>
+  </div>
+
+  <div class="app">
+  <!-- Left sidebar with tree menu -->
+  <aside class="sidebar" id="sidebar">
+    <a class="logo" href="/" aria-label="Information - MCA home">
+      <img class="logo-img" src="/logo.png" alt="" width="512" height="512" />
+      <span class="logo-name"><span class="logo-char" style="--i:0">I</span><span class="logo-char" style="--i:1">n</span><span class="logo-char" style="--i:2">f</span><span class="logo-char" style="--i:3">o</span><span class="logo-char" style="--i:4">r</span><span class="logo-char" style="--i:5">m</span><span class="logo-char" style="--i:6">a</span><span class="logo-char" style="--i:7">t</span><span class="logo-char" style="--i:8">i</span><span class="logo-char" style="--i:9">o</span><span class="logo-char" style="--i:10">n</span><span class="logo-char" style="--i:11">&nbsp;</span><span class="logo-char" style="--i:12">-</span><span class="logo-char" style="--i:13">&nbsp;</span><span class="logo-char" style="--i:14">M</span><span class="logo-char" style="--i:15">C</span><span class="logo-char" style="--i:16">A</span></span>
+    </a>
+
+    <p class="tree-label">Main</p>
+    <ul class="tree" role="tree" aria-label="Main menu" id="tree">
+      <li role="none" style="--n:0">
+        <button class="tree-item tree-toggle" role="treeitem" aria-expanded="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+          Asset Control
+          <span class="chev" aria-hidden="true"></span>
+        </button>
+        <div class="tree-children"><ul role="group">
+          <li role="none"><a href="#" class="tree-leaf" role="treeitem" data-path="Asset Control / Inventory">Inventory</a></li>
+        </ul></div>
+      </li>
+
+      <li role="none" style="--n:1">
+        <button class="tree-item tree-toggle" role="treeitem" aria-expanded="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+          Setting
+          <span class="chev" aria-hidden="true"></span>
+        </button>
+        <div class="tree-children"><ul role="group">
+          <li role="none"><a href="#" class="tree-leaf" role="treeitem" data-path="Setting / Permission">Permission</a></li>
+          <li role="none"><a href="#" class="tree-leaf" role="treeitem" data-path="Setting / User">User</a></li>
+          <li role="none">
+            <button class="tree-leaf tree-toggle" role="treeitem" aria-expanded="false">
+              Other
+              <span class="chev" aria-hidden="true"></span>
+            </button>
+            <div class="tree-children"><ul role="group">
+              <li role="none"><a href="#" class="tree-leaf" role="treeitem" data-path="Setting / Other / Theme">Theme</a></li>
+              <li role="none">
+                <button class="tree-leaf theme-switch" id="themeSwitch" role="switch" aria-checked="true">
+                  <span class="theme-text">Light mode</span>
+                  <span class="switch" aria-hidden="true"><span class="knob"></span></span>
+                </button>
+              </li>
+            </ul></div>
+          </li>
+        </ul></div>
+      </li>
+    </ul>
+
+    <p class="sidebar-foot">MCA · Cambodia</p>
+
+    <!-- Account: log in / signed-in user, at the very bottom -->
+    <div class="sidebar-account">
+      <!-- Shown when logged out -->
+      <button class="btn-login" id="openLogin" type="button">
+        Log in <span aria-hidden="true">→</span>
+      </button>
+
+      <!-- Shown when logged in -->
+      <div class="user" id="userBox" hidden>
+        <span class="avatar" id="avatar">D</span>
+        <span class="user-name" id="userName">Demo</span>
+        <button class="icon-btn key-btn" id="myPwBtn" type="button" aria-label="Change password" title="Change password">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/></svg>
+        </button>
+        <button class="btn-logout" id="logoutBtn" type="button">Log out</button>
+      </div>
+    </div>
+
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <div class="main-col">
+  <header class="topbar">
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="crumbs" aria-label="Breadcrumb"><span>Menu</span><span class="crumb-sep">/</span><span id="crumb">Home</span><span class="env-tag" id="envTag" hidden></span></nav>
+  </header>
+
+  <main class="menu-main">
+    <section id="viewHome">
+    <p class="kicker pop-in" style="--d:0" id="kicker">✦ welcome</p>
+    <h1 class="menu-title pop-in" style="--d:1">
+      hey <span id="greetName">there</span>, <em>what's the move?</em>
+    </h1>
+
+    <nav class="tiles" aria-label="Shortcuts">
+      <a href="#" class="tile t-accent pop-in" style="--d:2" data-go="Asset Control / Inventory">
+        <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+        <span class="tile-name">Inventory</span>
+        <span class="tile-sub">Asset Control</span>
+        <span class="tile-arrow">↗</span>
+      </a>
+      <a href="#" class="tile t-navy pop-in" style="--d:3" data-go="Setting / Permission">
+        <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <span class="tile-name">Permission</span>
+        <span class="tile-sub">Setting</span>
+        <span class="tile-arrow">↗</span>
+      </a>
+      <a href="#" class="tile t-navy pop-in" style="--d:4" data-go="Setting / User">
+        <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <span class="tile-name">User</span>
+        <span class="tile-sub">Setting</span>
+        <span class="tile-arrow">↗</span>
+      </a>
+      <a href="#" class="tile t-navy pop-in" style="--d:5" data-go="Setting / Other / Theme">
+        <svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+        <span class="tile-name">Theme</span>
+        <span class="tile-sub">Setting / Other</span>
+        <span class="tile-arrow">↗</span>
+      </a>
+    </nav>
+    </section>
+
+    <!-- Inventory view (Asset Control / Inventory) -->
+    <section id="viewInventory" class="inv" hidden>
+      <div class="inv-head">
+        <div>
+          <p class="kicker">Asset Control</p>
+          <h1 class="inv-title">Inventory</h1>
+        </div>
+      </div>
+
+      <form class="inv-search" id="invForm" role="search" autocomplete="off">
+        <label class="inv-field">
+          <span>Asset Code</span>
+          <input type="search" name="code" id="invCode" placeholder="Ex. AST-0012" />
+        </label>
+        <label class="inv-field">
+          <span>Product Name</span>
+          <input type="search" name="name" id="invName" placeholder="Ex. Laptop" />
+        </label>
+        <label class="inv-field">
+          <span>Location</span>
+          <input type="search" name="location" id="invLocation" placeholder="All locations" list="invLocations" />
+          <datalist id="invLocations"></datalist>
+        </label>
+        <div class="inv-actions">
+          <button type="submit" class="inv-btn primary">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            Search
+          </button>
+          <button type="button" class="inv-btn" id="invReset">Reset</button>
+          <button type="button" class="inv-btn scan-open" id="invScan">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/></svg>
+            Scan
+          </button>
+        </div>
+      </form>
+
+      <p class="inv-meta" id="invMeta" role="status" aria-live="polite"></p>
+
+      <div class="inv-table-wrap">
+        <table class="inv-table" id="invTable">
+          <thead>
+            <tr>
+              <th>Asset Code</th>
+              <th>Product Name</th>
+              <th>Model</th>
+              <th>Location</th>
+              <th class="num">Qty</th>
+              <th>Status</th>
+              <th>Registration Date</th>
+              <th>Count</th>
+              <th class="act">Print</th>
+            </tr>
+          </thead>
+          <tbody id="invBody"></tbody>
+        </table>
+        <div class="inv-empty" id="invEmpty" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M8 11h6"/></svg>
+          <p>No assets match these conditions.</p>
+          <button type="button" class="inv-btn" id="invClear">Clear search</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- User view (Setting / User) -->
+    <section id="viewUser" class="inv" hidden>
+      <div class="inv-head">
+        <div>
+          <p class="kicker">Setting</p>
+          <h1 class="inv-title">User</h1>
+        </div>
+        <button type="button" class="inv-btn primary" id="usrAdd">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Add user
+        </button>
+      </div>
+
+      <form class="inv-search" id="usrForm" role="search" autocomplete="off">
+        <label class="inv-field">
+          <span>ID</span>
+          <input type="search" name="id" id="usrSearchId" placeholder="Ex. 4561" />
+        </label>
+        <label class="inv-field">
+          <span>Name</span>
+          <input type="search" name="name" id="usrSearchName" placeholder="Ex. Phanun" />
+        </label>
+        <label class="inv-field">
+          <span>Role</span>
+          <select name="role" id="usrSearchRole">
+            <option value="">All roles</option>
+          </select>
+        </label>
+        <div class="inv-actions">
+          <button type="submit" class="inv-btn primary">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            Search
+          </button>
+          <button type="button" class="inv-btn" id="usrReset">Reset</button>
+        </div>
+      </form>
+
+      <p class="inv-meta" id="usrMeta" role="status" aria-live="polite"></p>
+
+      <div class="inv-table-wrap">
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Department</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th class="act">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usrBody"></tbody>
+        </table>
+        <div class="inv-empty" id="usrEmpty" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M8 11h6"/></svg>
+          <p>No users match these conditions.</p>
+          <button type="button" class="inv-btn" id="usrClear">Clear search</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Permission view (Setting / Permission): who may Add / Edit / Delete on which function -->
+    <section id="viewPermission" class="inv" hidden>
+      <div class="inv-head">
+        <div>
+          <p class="kicker">Setting</p>
+          <h1 class="inv-title">Permission</h1>
+        </div>
+      </div>
+
+      <!-- Shown when logged out -->
+      <div class="perm-locked inv-table-wrap" id="permLocked" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <p>Log in to see and change permissions.</p>
+        <button type="button" class="inv-btn primary" id="permLogin">Log in</button>
+      </div>
+
+      <div class="perm-layout" id="permLayout">
+        <div class="perm-users inv-table-wrap">
+          <label class="inv-field">
+            <span>Find user</span>
+            <input type="search" id="permFind" placeholder="Ex. 4561" autocomplete="off" />
+          </label>
+          <ul class="perm-list" id="permList" aria-label="Users"></ul>
+        </div>
+
+        <div class="perm-panel inv-table-wrap">
+          <div class="perm-who" id="permWho"></div>
+          <table class="inv-table perm-table">
+            <thead>
+              <tr>
+                <th>Function</th>
+                <th class="c">Add</th>
+                <th class="c">Edit</th>
+                <th class="c">Delete</th>
+                <th class="c">All</th>
+              </tr>
+            </thead>
+            <tbody id="permBody"></tbody>
+          </table>
+          <p class="perm-note" id="permNote"></p>
+          <div class="dialog-actions perm-actions">
+            <span class="perm-updated" id="permUpdated"></span>
+            <button type="button" class="inv-btn" id="permUndo" disabled>Undo changes</button>
+            <button type="button" class="inv-btn primary" id="permSave" disabled>Save</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  </div><!-- /.main-col -->
+  </div><!-- /.app -->
+
+  <!-- Login pop-up -->
+  <div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle" hidden>
+    <div class="modal-backdrop" data-close></div>
+
+    <form class="card" id="loginForm" novalidate>
+      <button type="button" class="modal-close" data-close aria-label="Close">✕</button>
+
+      <div class="card-head">
+        <h2 id="loginTitle">Log in</h2>
+      </div>
+
+      <label class="field">
+        <span class="label">ID</span>
+        <input type="text" id="userId" name="id" placeholder="Your ID" autocomplete="username" required />
+      </label>
+
+      <label class="field">
+        <span class="label">Password</span>
+        <span class="pw-wrap">
+          <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" required />
+          <button type="button" class="pw-toggle" id="pwToggle" aria-label="Show password">show</button>
+        </span>
+      </label>
+
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+
+      <button type="submit" class="btn-primary" id="submitBtn">
+        <span class="btn-label">Log in</span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </button>
+
+      <p class="hint" id="demoHint" hidden>Dev only: <code>demo</code> / <code>vibes123</code></p>
+    </form>
+  </div>
+
+  <!-- Add / edit user pop-up -->
+  <div class="modal" id="userModal" role="dialog" aria-modal="true" aria-labelledby="userModalTitle" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <form class="card wide center-pop" id="userEditForm" novalidate autocomplete="off">
+      <button type="button" class="modal-close" data-close aria-label="Close">✕</button>
+      <div class="card-head"><h2 id="userModalTitle">Add user</h2></div>
+
+      <div class="form-grid">
+        <label class="field">
+          <span class="label">ID *</span>
+          <input type="text" name="id" maxlength="32" placeholder="Ex. 4561" required />
+        </label>
+        <label class="field">
+          <span class="label">Name *</span>
+          <input type="text" name="name" maxlength="80" placeholder="Ex. Phanun" required />
+        </label>
+        <label class="field span-2">
+          <span class="label">Department</span>
+          <select name="department"></select>
+        </label>
+        <label class="field">
+          <span class="label">Role *</span>
+          <select name="role" required></select>
+        </label>
+        <label class="field">
+          <span class="label">Status</span>
+          <select name="status"></select>
+        </label>
+        <label class="field pw-field">
+          <span class="label" id="pwLabel">Password *</span>
+          <input type="password" name="password" maxlength="100" autocomplete="new-password" />
+        </label>
+        <label class="field pw-field">
+          <span class="label" id="pw2Label">Confirm password *</span>
+          <input type="password" name="password2" maxlength="100" autocomplete="new-password" />
+        </label>
+        <p class="pw-note span-2 pw-field" id="pwNote">At least 6 characters.</p>
+      </div>
+
+      <p class="msg" id="userMsg" role="status" aria-live="polite"></p>
+
+      <div class="dialog-actions">
+        <button type="button" class="inv-btn" data-close>Cancel</button>
+        <button type="submit" class="inv-btn primary" id="userSave">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Change my password -->
+  <div class="modal" id="myPwModal" role="dialog" aria-modal="true" aria-labelledby="myPwTitle" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <form class="card center-pop" id="myPwForm" novalidate autocomplete="off">
+      <button type="button" class="modal-close" data-close aria-label="Close">✕</button>
+      <div class="card-head"><h2 id="myPwTitle">Change password</h2></div>
+      <label class="field">
+        <span class="label">Current password</span>
+        <input type="password" name="current" maxlength="100" autocomplete="current-password" />
+      </label>
+      <label class="field">
+        <span class="label">New password</span>
+        <input type="password" name="next" maxlength="100" autocomplete="new-password" />
+      </label>
+      <label class="field">
+        <span class="label">Confirm new password</span>
+        <input type="password" name="next2" maxlength="100" autocomplete="new-password" />
+      </label>
+      <p class="pw-note">At least 6 characters. Your other open logins will be logged out.</p>
+      <p class="msg" id="myPwMsg" role="status" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button type="button" class="inv-btn" data-close>Cancel</button>
+        <button type="submit" class="inv-btn primary" id="myPwSave">Change password</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Delete confirmation -->
+  <div class="modal" id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="card center-pop">
+      <div class="card-head"><h2 id="confirmTitle">Delete user?</h2></div>
+      <p class="muted" id="confirmText"></p>
+      <div class="dialog-actions">
+        <button type="button" class="inv-btn" data-close>Cancel</button>
+        <button type="button" class="inv-btn danger" id="confirmYes">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scan a label's QR code (Inventory > Scan) -->
+  <div class="modal" id="scanModal" role="dialog" aria-modal="true" aria-labelledby="scanTitle" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="card center-pop scan-card">
+      <button type="button" class="modal-close" data-close aria-label="Close">✕</button>
+      <div class="card-head"><h2 id="scanTitle">Scan QR code</h2></div>
+      <div class="scan-view" id="scanView">
+        <video id="scanVideo" playsinline muted></video>
+        <div class="scan-frame" aria-hidden="true"></div>
+      </div>
+      <p class="muted scan-msg" id="scanMsg" role="status" aria-live="polite">Point the camera at the QR code on the label.</p>
+      <input type="file" id="scanFile" accept="image/*" capture="environment" hidden />
+      <div class="dialog-actions">
+        <button type="button" class="inv-btn" id="scanPhoto">Take photo</button>
+        <button type="button" class="inv-btn" data-close>Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+
+  <script src="/app.js"></script>
+</body>
+</html>
