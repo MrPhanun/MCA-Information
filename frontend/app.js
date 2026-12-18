@@ -299,6 +299,8 @@ function showView(name) {
 
 // Public address of the site, for links in printed QR codes (set from /api/config).
 let siteUrl = location.origin;
+// The same site on https (from /api/config): the Scan button moves there, because browsers allow the camera only on https.
+let secureUrl = "";
 
 /* ---------- Inventory search ---------- */
 const inventory = (() => {
@@ -1060,14 +1062,16 @@ const permissionPage = (() => {
 })();
 
 /* ---------- Scan a label's QR code (Inventory > Scan) ---------- */
-// Live camera needs HTTPS (or localhost). On plain http, e.g. http://192.168.1.22:6002 on a phone,
-// "Take photo" still works: the phone's camera app takes a picture and the QR is read from it.
+// Scan opens the live camera straight away and reads the QR as soon as it is in view.
+// Browsers allow the camera only on https (or localhost): on a plain http address Scan moves
+// to the https address (secureUrl) and opens the camera there. "Take photo" shows only if the camera can't start.
 const scanner = (() => {
   const dlg = $("scanModal");
   const video = $("scanVideo");
   const view = $("scanView");
   const msg = $("scanMsg");
   const file = $("scanFile");
+  const photoBtn = $("scanPhoto");
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   let stream = null;
@@ -1131,13 +1135,18 @@ const scanner = (() => {
     video.srcObject = null;
   }
 
+  function cameraFailed(text) {
+    stopCamera();
+    view.hidden = true;
+    photoBtn.hidden = false;
+    msg.textContent = text;
+  }
+
   async function startCamera() {
-    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-      view.hidden = true;
-      msg.textContent = "Live camera needs a secure (https) link. Press Take photo and take a picture of the QR code.";
-      return;
-    }
+    if (!window.isSecureContext) return cameraFailed("The camera needs the https address of this site. Press Take photo instead.");
+    if (!navigator.mediaDevices?.getUserMedia) return cameraFailed("This browser can't open the camera here. Press Take photo instead.");
     view.hidden = false;
+    photoBtn.hidden = true;
     msg.textContent = "Starting camera…";
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
@@ -1155,14 +1164,24 @@ const scanner = (() => {
       };
       tick();
     } catch (err) {
-      stopCamera();
-      view.hidden = true;
-      msg.textContent = "Camera not available (" + (err.name === "NotAllowedError" ? "permission denied" : err.message) + "). Press Take photo instead.";
+      cameraFailed(
+        err.name === "NotAllowedError"
+          ? "Camera permission was blocked. Allow the camera for this site in the browser settings, or press Take photo."
+          : err.name === "NotFoundError"
+            ? "No camera found on this device. Press Take photo instead."
+            : "Camera not available (" + err.message + "). Press Take photo instead."
+      );
     }
   }
 
   async function open() {
+    // Plain http: go to the https address and open the camera there (no extra question).
+    if (!window.isSecureContext && secureUrl && location.origin !== secureUrl) {
+      location.href = secureUrl + "/#inventory?scan=1";
+      return;
+    }
     dlg.hidden = false;
+    photoBtn.hidden = true;
     requestAnimationFrame(() => dlg.classList.add("open"));
     document.body.style.overflow = "hidden";
     msg.textContent = "Loading QR reader…";
@@ -1183,7 +1202,7 @@ const scanner = (() => {
   }
 
   $("invScan").addEventListener("click", open);
-  $("scanPhoto").addEventListener("click", () => file.click());
+  photoBtn.addEventListener("click", () => file.click());
   file.addEventListener("change", async () => {
     const f = file.files[0];
     file.value = "";
@@ -1212,8 +1231,13 @@ const HASH_PATHS = { "#inventory": "Asset Control / Inventory", "#user": "Settin
 function openFromHash() {
   const [page, query] = location.hash.split("?");
   if (!HASH_PATHS[page]) return;
-  if (page === "#inventory" && query) inventory.openLink(new URLSearchParams(query));
+  const params = new URLSearchParams(query || "");
+  if (page === "#inventory" && params.has("code")) inventory.openLink(params);
   document.querySelector(`[data-path="${HASH_PATHS[page]}"]`).click();
+  if (page === "#inventory" && params.get("scan") === "1") {
+    history.replaceState(null, "", "#inventory"); // don't reopen the camera on refresh
+    scanner.open();
+  }
 }
 openFromHash();
 window.addEventListener("hashchange", openFromHash);
@@ -1254,8 +1278,9 @@ refreshSession(); // the server says who is logged in (cookie session)
 // Shows a small tag next to the breadcrumb on every environment except prod.
 fetch("/api/config")
   .then((r) => r.json())
-  .then(({ env, siteUrl: url }) => {
+  .then(({ env, siteUrl: url, secureUrl: secure }) => {
     if (url) siteUrl = url.replace(/\/+$/, "");
+    if (secure) secureUrl = secure.replace(/\/+$/, "");
     if (env === "dev") $("demoHint").hidden = false; // the demo login only works on dev
     if (!env || env === "prod") return;
     const tag = $("envTag");
